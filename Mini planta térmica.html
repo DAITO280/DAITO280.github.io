@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Mini planta térmica</title>
+<meta name="claude:search" content="Sitio del proyecto Mini planta térmica: un Arduino UNO controla la potencia de una resistencia de 40 W con un encoder y mide la temperatura con termocupla. Muestra el montaje, el ensayo al escalón con gráfica y el modelo de primer orden con retardo. Aspecto oscuro técnico con acentos verdes, tipo afiche de olimpiadas de robótica.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f8f3;--card:#fff;--tx:#0a0b09;--mu:#5e6458;--ac:#2e6a06;--hi:#93f933;--bd:#dfe6d6;--hd:#0a0b09;--hdt:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f110d;--card:#181b14;--tx:#eef3e8;--mu:#a5ad9b;--ac:#93f933;--bd:#2a3023;--hd:#050604}}
+:root[data-theme="dark"]{--bg:#0f110d;--card:#181b14;--tx:#eef3e8;--mu:#a5ad9b;--ac:#93f933;--bd:#2a3023;--hd:#050604}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+header{background:var(--hd);color:var(--hdt);border-bottom:4px solid var(--hi);padding:48px 20px 40px}
+.w{max-width:960px;margin:0 auto}
+.tag{color:var(--hi);letter-spacing:.2em;font-size:12px;font-weight:700;text-transform:uppercase}
+h1{font:800 clamp(32px,6vw,56px)/1.05 "Saira Condensed",Impact,system-ui,sans-serif;margin:10px 0 14px;color:#fff}
+header p{color:#c9d1bf;max-width:640px;margin:0}
+nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--bd);z-index:5;overflow-x:auto;white-space:nowrap}
+nav .w{padding:10px 20px}nav a{color:var(--mu);text-decoration:none;margin-right:18px;font-size:14px;font-weight:600}nav a:hover{color:var(--ac)}
+section{padding:36px 20px 8px}h2{font:700 28px "Saira Condensed",Impact,system-ui,sans-serif;margin:0 0 6px}
+h2::after{content:"";display:block;width:56px;height:4px;background:var(--hi);margin-top:6px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:18px}
+.c{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--hi);padding:14px 16px;border-radius:4px}
+.c b{display:block;color:var(--ac);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:480px;margin-top:14px;background:var(--card)}
+th,td{border:1px solid var(--bd);padding:8px 10px;text-align:left;font-size:14px}th{color:var(--ac)}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.k div{background:var(--hd);color:#fff;padding:14px;border-radius:4px;border-top:3px solid var(--hi)}
+.k strong{display:block;font-size:26px;color:var(--hi)}.k span{font-size:12px;color:#c9d1bf}
+pre{background:var(--hd);color:#dfe9d3;padding:14px;border-radius:4px;overflow-x:auto;font-size:13px}
+svg{width:100%;height:auto;background:var(--card);border:1px solid var(--bd);border-radius:4px}
+.note{color:var(--mu);font-size:14px}
+footer{margin-top:40px;background:var(--hd);color:#c9d1bf;padding:24px 20px;font-size:14px;border-top:4px solid var(--hi)}
+</style></head><body>
+<header><div class="w"><div class="tag">XIX Olimpiadas de Robótica · Categoría Exhibición</div>
+<h1>MINI PLANTA TÉRMICA PARA IDENTIFICACIÓN DE MODELO</h1>
+<p>Un Arduino UNO fija la potencia de una resistencia de 40 W, mide la temperatura y registra la curva de respuesta para obtener la función de transferencia de la planta.</p></div></header>
+<nav><div class="w"><a href="#objetivo">Objetivo</a><a href="#montaje">Montaje</a><a href="#funciona">Cómo funciona</a><a href="#resultados">Resultados</a><a href="#equipo">Equipo</a></div></nav>
+<div class="w">
+<section id="objetivo"><h2>Objetivo</h2><p>Obtener la curva de respuesta de una planta térmica con potencia ajustable y registrar su temperatura, para hallar su función de transferencia y su tiempo de establecimiento.</p></section>
+<section id="montaje"><h2>Montaje</h2>
+<div class="g">
+<div class="c"><b>Controlador</b>Arduino UNO</div>
+<div class="c"><b>Actuador</b>Resistencia calefactora 12 V 40 W con módulo MOSFET doble (señal 3,3–20 V)</div>
+<div class="c"><b>Sensor</b>Termocupla con MAX6675</div>
+<div class="c"><b>Interfaz</b>Encoder rotativo y LCD 16x2 I2C</div></div>
+<div class="sc"><table><tr><th>Componente</th><th>Conexión</th></tr>
+<tr><td>Encoder CLK / DT / SW</td><td>D2 / D3 / D4</td></tr>
+<tr><td>MAX6675 SCK / CS / SO</td><td>D6 / D7 / D8</td></tr>
+<tr><td>LCD I2C SDA / SCL</td><td>A4 / A5</td></tr>
+<tr><td>MOSFET: PWM+ / GND</td><td>D9 / GND (directo, sin transistor)</td></tr>
+<tr><td>MOSFET: DC+ / DC−</td><td>Fuente 12 V (con fusible de 5 A)</td></tr>
+<tr><td>MOSFET: OUT+ / OUT−</td><td>Resistencia calefactora</td></tr></table></div>
+<p class="note">El módulo MOSFET final acepta señal de 3,3 a 20 V, así que la salida de 5 V del Arduino lo activa directamente. Los GND de la fuente y del Arduino van unidos.</p></section>
+<section id="funciona"><h2>Cómo funciona</h2>
+<p>El encoder fija la potencia (0–100 %) y su botón inicia el ensayo. El Arduino aplica la potencia en una ventana de 1 s (por ejemplo, 50 % = 500 ms encendida y 500 ms apagada), lee la temperatura cada 250 ms y la muestra en la LCD. Cada segundo envía tiempo, potencia y temperatura por USB a Excel con PLX-DAQ.</p>
+<pre>DATA,TIME,Tiempo_s,Potencia_pct,Temp_C</pre></section>
+<section id="resultados"><h2>Resultados</h2>
+<p>Ensayo al escalón con 50 % de potencia, desde 31 °C, durante unos 48 minutos (2882 muestras).</p>
+<div class="k"><div><strong id="k1"></strong><span>Temperatura inicial</span></div><div><strong id="k2"></strong><span>Temperatura al final del ensayo</span></div><div><strong id="k3"></strong><span>Constante de tiempo τ</span></div><div><strong id="k4"></strong><span>Ganancia K (°C por 1 %)</span></div></div>
+<svg id="ch" viewBox="0 0 720 360" role="img" aria-label="Temperatura contra tiempo con curva medida y modelo ajustado"></svg>
+<p class="note" id="leg"></p>
+<h3>Función de transferencia</h3>
+<pre id="tf"></pre>
+<p class="note">El ajuste es por mínimos cuadrados y su error típico es de unos 0,3 °C. El ensayo duró cerca de 3 τ, por lo que la temperatura final estimada (≈ 69,6 °C) es una extrapolación. El retardo θ es aproximado, porque la planta real puede ser de mayor orden.</p></section>
+<section id="equipo"><h2>Equipo</h2><div class="g">
+<div class="c">Samuel Alejandro Mora Amaya</div><div class="c">Kurt Clark Forero Patiño</div>
+<div class="c">Santiago Isaac Arévalo Alvarez</div><div class="c">Saul Alberto Urrea Acevedo</div></div><p class="note">Asesor: Docente Jesús Enrique Yndriago Olivares · Universidad de Pamplona, sede Villa del Rosario</p></section>
+</div>
+<footer><div class="w">Ingeniería Mecatrónica · Universidad de Pamplona · olimpiadasroboticaup.com</div></footer>
+<script>
+var D=[[0,31.16],[12,31.13],[24,31.2],[36,31.68],[48,31.85],[60,32.27],[72,32.55],[84,32.92],[96,33.5],[108,34.03],[120,34.45],[132,34.83],[144,35.32],[156,35.87],[168,36.22],[180,36.52],[192,36.98],[204,37.38],[216,37.85],[228,38.32],[240,38.88],[252,39.35],[264,39.73],[276,40.17],[288,40.48],[300,41.02],[312,41.32],[324,41.58],[336,41.87],[348,42.22],[360,42.5],[372,42.95],[384,43.37],[396,43.75],[408,44.07],[420,44.47],[432,44.75],[444,45.08],[456,45.32],[468,45.68],[480,45.98],[492,46.28],[504,46.4],[516,46.75],[528,46.98],[540,47.37],[552,47.6],[564,47.87],[576,48.25],[588,48.7],[600,48.85],[612,49.23],[624,49.4],[636,49.58],[648,49.8],[660,50.03],[672,50.17],[684,50.52],[696,50.75],[708,51.02],[720,51.0],[732,51.47],[744,51.65],[756,51.85],[768,52.2],[780,52.4],[792,52.63],[804,52.92],[816,53.15],[828,53.27],[840,53.45],[852,53.63],[865,53.77],[877,53.82],[889,53.9],[901,54.23],[913,54.42],[925,54.78],[937,55.0],[949,55.23],[961,55.42],[973,55.73],[985,55.87],[997,55.9],[1009,55.98],[1021,56.18],[1033,56.35],[1045,56.37],[1057,56.58],[1069,56.9],[1081,57.12],[1093,57.15],[1105,57.4],[1117,57.62],[1129,57.75],[1141,58.1],[1153,58.25],[1165,58.38],[1177,58.6],[1189,58.72],[1201,58.93],[1213,59.02],[1225,59.15],[1237,59.35],[1249,59.2],[1261,59.25],[1273,59.48],[1285,59.62],[1297,59.78],[1309,60.0],[1321,60.17],[1333,60.33],[1345,60.38],[1357,60.57],[1369,60.58],[1381,60.82],[1393,61.0],[1405,61.15],[1417,61.23],[1429,61.43],[1441,61.45],[1453,61.55],[1465,61.85],[1477,62.02],[1489,61.88],[1501,61.93],[1513,61.97],[1525,62.2],[1537,62.32],[1549,62.48],[1561,62.6],[1573,62.8],[1585,62.78],[1597,62.92],[1609,62.97],[1621,63.12],[1633,63.12],[1645,63.13],[1657,63.38],[1669,63.47],[1681,63.38],[1693,63.33],[1705,63.5],[1717,63.6],[1729,63.6],[1741,63.72],[1753,63.8],[1765,63.85],[1777,64.02],[1789,64.1],[1801,64.15],[1813,64.3],[1825,64.35],[1837,64.4],[1849,64.58],[1861,64.7],[1873,64.63],[1885,64.8],[1897,64.87],[1909,64.97],[1921,65.05],[1933,65.1],[1945,65.03],[1957,65.17],[1969,65.22],[1981,65.42],[1993,65.43],[2005,65.47],[2017,65.58],[2029,65.62],[2041,65.62],[2053,65.67],[2065,65.73],[2077,65.85],[2089,65.83],[2101,65.73],[2113,65.7],[2125,65.68],[2137,65.7],[2149,65.87],[2161,65.93],[2173,66.02],[2185,65.98],[2197,66.02],[2209,66.05],[2221,66.15],[2233,66.13],[2245,66.12],[2257,66.2],[2269,66.4],[2281,66.48],[2293,66.52],[2305,66.43],[2317,66.48],[2329,66.42],[2341,66.5],[2353,66.48],[2365,66.55],[2377,66.42],[2389,66.52],[2401,66.52],[2413,66.37],[2425,66.45],[2437,66.5],[2449,66.47],[2461,66.28],[2473,66.33],[2485,66.52],[2497,66.57],[2509,66.6],[2521,66.67],[2533,66.77],[2545,66.77],[2557,66.9],[2569,66.9],[2581,67.05],[2593,67.1],[2605,67.18],[2617,67.23],[2629,67.27],[2641,67.37],[2653,67.33],[2665,67.37],[2677,67.45],[2689,67.45],[2701,67.47],[2713,67.47],[2725,67.48],[2737,67.42],[2749,67.45],[2761,67.47],[2773,67.55],[2785,67.43],[2797,67.55],[2809,67.58],[2821,67.58],[2833,67.63],[2845,67.57],[2857,67.75],[2869,67.72],[2881,67.75]],P=[31.291666682397953, 38.29382377335966, 41.62874797038972, 913.599444000276];
+var T0=P[0],dT=P[1],th=P[2],tau=P[3],K=dT/50;
+function f(t){return T0+dT*(1-Math.exp(-Math.max(t-th,0)/tau))}
+document.getElementById('k1').textContent=T0.toFixed(1)+' °C';
+document.getElementById('k2').textContent='≈ 67,8 °C';
+document.getElementById('k3').textContent=Math.round(tau)+' s';
+document.getElementById('k4').textContent=K.toFixed(3);
+document.getElementById('tf').textContent='G(s) = '+K.toFixed(3)+' · e^(−'+th.toFixed(0)+'s) / ('+tau.toFixed(0)+'s + 1)   [°C / %]\nTiempo de establecimiento: 95 % ≈ '+Math.round(3*tau)+' s (46 min) · 98 % ≈ '+Math.round(4*tau)+' s (61 min)';
+var W=720,H=360,L=48,R=16,Tp=16,B=40,xm=3000,ym0=25,ym1=75;
+function X(t){return L+(W-L-R)*t/xm}function Y(v){return H-B-(H-B-Tp)*(v-ym0)/(ym1-ym0)}
+var s='';
+for(var v=ym0;v<=ym1;v+=10){s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#8a9380" stroke-opacity=".3"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="#8a9380">'+v+'</text>'}
+for(var t=0;t<=xm;t+=600){s+='<text x="'+X(t)+'" y="'+(H-B+16)+'" text-anchor="middle" font-size="11" fill="#8a9380">'+t+'</text>'}
+s+='<text x="'+(W/2)+'" y="'+(H-6)+'" text-anchor="middle" font-size="12" fill="#8a9380">Tiempo (s)</text><text x="12" y="'+(H/2)+'" font-size="12" fill="#8a9380" transform="rotate(-90 12 '+(H/2)+')" text-anchor="middle">Temperatura (°C)</text>';
+var m=D.map(function(p){return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)}).join(' ');
+var q=[];for(var t=0;t<=xm;t+=20)q.push(X(t).toFixed(1)+','+Y(f(t)).toFixed(1));
+s+='<polyline points="'+m+'" fill="none" stroke="#5fb81c" stroke-width="2.2"/><polyline points="'+q.join(' ')+'" fill="none" stroke="#e0662b" stroke-width="2" stroke-dasharray="6 4"/>';
+document.getElementById('ch').innerHTML=s;
+document.getElementById('leg').innerHTML='<span style="color:#5fb81c">━</span> Medido (suavizado) &nbsp; <span style="color:#e0662b">╍</span> Modelo ajustado';
+</script></body></html>
